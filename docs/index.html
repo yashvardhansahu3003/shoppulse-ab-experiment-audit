@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopPulse A/B Experiment &amp; Funnel Audit</title>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --slate: #2C4D75;
+      --teal: #0E7490;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --red-bg: #FEE2E2;
+      --red-fg: #991B1B;
+      --green-bg: #DCFCE7;
+      --green-fg: #166534;
+      --amber-bg: #FEF3C7;
+      --amber-fg: #92400E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--slate));
+      color: #fff;
+      padding: 28px 24px;
+      border-bottom: 4px solid var(--teal);
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .subtitle { margin: 6px 0 0; color: #CBD5E1; font-size: 0.95rem; }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+    }
+    .pill-noship { background: var(--red-bg); color: var(--red-fg); }
+    .pill-pass { background: var(--green-bg); color: var(--green-fg); }
+    .pill-warn { background: var(--amber-bg); color: var(--amber-fg); }
+    .nav-links { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-links a {
+      color: #E2E8F0;
+      text-decoration: none;
+      font-size: 0.88rem;
+      padding: 5px 12px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,0.12); }
+    main { padding: 24px 0 48px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
+    .kpi-sub { font-size: 0.83rem; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: #F8FAFC; color: var(--navy); font-weight: 700; }
+    th:first-child, td:first-child { text-align: left; }
+    .bar-track {
+      background: #E2E8F0;
+      border-radius: 6px;
+      height: 10px;
+      overflow: hidden;
+      min-width: 100px;
+    }
+    .bar-fill-c { background: var(--slate); height: 100%; }
+    .bar-fill-t { background: var(--teal); height: 100%; }
+    .seg-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .seg-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 20px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <h1>ShopPulse A/B Experiment &amp; Funnel Audit</h1>
+          <p class="subtitle">Express Checkout Drawer v1 vs. Standard Checkout &bull; 2026-11-02 to 2026-11-22 &bull; ID: exp_2026_11_express_checkout</p>
+        </div>
+        <span class="pill pill-noship">RECOMMENDATION: NO-SHIP (HOLD V1)</span>
+      </div>
+      <div class="nav-links">
+        <a href="https://github.com/yashvardhansahu3003/shoppulse-ab-experiment-audit" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="https://github.com/yashvardhansahu3003/shoppulse-ab-experiment-audit/blob/main/reports/ship_no_ship_decision.md" target="_blank" rel="noopener">Stakeholder Decision Memo</a>
+        <a href="https://github.com/yashvardhansahu3003/shoppulse-ab-experiment-audit/blob/main/outputs/ShopPulse_Experiment_Funnel_Tracker.xlsx" target="_blank" rel="noopener">Excel Funnel Tracker (.xlsx)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="funnel">Funnel &amp; Guardrails</button>
+      <button class="tab-btn" data-tab="audit">Telemetry Audit &amp; SRM</button>
+      <button class="tab-btn" data-tab="segments">Multi-Segment Explorer</button>
+      <button class="tab-btn" data-tab="power">Power &amp; Bootstrap</button>
+    </div>
+
+    <section id="tab-funnel" class="panel active"></section>
+    <section id="tab-audit" class="panel"></section>
+    <section id="tab-segments" class="panel"></section>
+    <section id="tab-power" class="panel"></section>
+  </main>
+
+  <footer>
+    ShopPulse Experimentation Audit &bull; Python, Pandas, Statsmodels, SQL, OpenPyXL &bull; Live at shoppulse.dihh.in
+  </footer>
+
+  <script>
+    const DATA = {"experiment": {"id": "exp_2026_11_express_checkout", "name": "Express Checkout Drawer v1 vs. Standard Checkout", "window": "2026-11-02 to 2026-11-22", "decision": "NO-SHIP (Hold V1 & Iterate)"}, "audit": {"raw_sessions": 298236, "duplicate_beacons": 1142, "bot_qa": 1038, "out_of_window": 416, "assignment_mismatch": 2600, "cross_variant": 1240, "mismatched_total": 3840, "clean_sessions": 291800, "unique_users": 246571, "raw_srm_chi2": 9.8, "raw_srm_p": 0.0017, "raw_srm_fail": true, "clean_srm_chi2": 0.8, "clean_srm_p": 0.37, "clean_ctrl_share": 49.92, "clean_treat_share": 50.08}, "primary": {"ctrl_n": 145658, "treat_n": 146142, "ctrl_conv": 6256, "treat_conv": 6424, "ctrl_rate": 4.29, "treat_rate": 4.4, "rel_lift": 2.35, "abs_diff_pp": 0.1, "z_stat": 1.33, "p_value": 0.182, "boot_low_pp": -0.05, "boot_high_pp": 0.26, "power_pct": 87.4, "target_mde_pct": 5.5, "ctrl_rps": 3.75, "treat_rps": 3.88, "rps_p": 0.1, "ctrl_aov": 87.37, "treat_aov": 88.16, "aov_p": 0.31}, "funnel": [{"stage": "Product View", "ctrl_count": 103303, "treat_count": 103467, "ctrl_cum": 70.92, "treat_cum": 70.8, "ctrl_step": 70.92, "treat_step": 70.8, "step_lift": -0.17, "step_p": 0.466}, {"stage": "Add to Cart", "ctrl_count": 26340, "treat_count": 26241, "ctrl_cum": 18.08, "treat_cum": 17.96, "ctrl_step": 25.5, "treat_step": 25.36, "step_lift": -0.53, "step_p": 0.477}, {"stage": "Checkout Start", "ctrl_count": 11920, "treat_count": 12265, "ctrl_cum": 8.18, "treat_cum": 8.39, "ctrl_step": 45.25, "treat_step": 46.74, "step_lift": 3.28, "step_p": 0.001}, {"stage": "Purchase", "ctrl_count": 6256, "treat_count": 6424, "ctrl_cum": 4.29, "treat_cum": 4.4, "ctrl_step": 52.48, "treat_step": 52.38, "step_lift": -0.2, "step_p": 0.868}], "segments": {"landing_cohort": [{"segment": "Homepage", "ctrl_n": 40500, "treat_n": 41056, "ctrl_cr": 4.3, "treat_cr": 4.36, "rel_lift": 1.31, "raw_p": 0.693, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Search / SEM", "ctrl_n": 38309, "treat_n": 37751, "ctrl_cr": 4.46, "treat_cr": 4.79, "rel_lift": 7.54, "raw_p": 0.027, "holm_p": 0.301, "srm": "PASS"}, {"segment": "Paid Social", "ctrl_n": 27529, "treat_n": 27940, "ctrl_cr": 3.37, "treat_cr": 3.34, "rel_lift": -0.94, "raw_p": 0.836, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Email Campaign", "ctrl_n": 17443, "treat_n": 17502, "ctrl_cr": 5.34, "treat_cr": 5.47, "rel_lift": 2.44, "raw_p": 0.59, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Direct / Organic", "ctrl_n": 21877, "treat_n": 21893, "ctrl_cr": 4.33, "treat_cr": 4.28, "rel_lift": -1.34, "raw_p": 0.765, "holm_p": 1.0, "srm": "PASS"}], "user_type": [{"segment": "New", "ctrl_n": 78492, "treat_n": 78071, "ctrl_cr": 3.55, "treat_cr": 3.56, "rel_lift": 0.5, "raw_p": 0.849, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Returning", "ctrl_n": 67166, "treat_n": 68071, "ctrl_cr": 5.17, "treat_cr": 5.35, "rel_lift": 3.47, "raw_p": 0.139, "holm_p": 1.0, "srm": "PASS"}], "time_of_day": [{"segment": "Morning (06-12)", "ctrl_n": 41474, "treat_n": 41538, "ctrl_cr": 4.15, "treat_cr": 4.36, "rel_lift": 5.01, "raw_p": 0.138, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Afternoon (12-18)", "ctrl_n": 48704, "treat_n": 48601, "ctrl_cr": 4.29, "treat_cr": 4.24, "rel_lift": -0.99, "raw_p": 0.744, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Evening (18-24)", "ctrl_n": 46093, "treat_n": 46586, "ctrl_cr": 4.48, "treat_cr": 4.66, "rel_lift": 4.12, "raw_p": 0.179, "holm_p": 1.0, "srm": "PASS"}, {"segment": "Late Night (00-06)", "ctrl_n": 9387, "treat_n": 9417, "ctrl_cr": 4.08, "treat_cr": 4.02, "rel_lift": -1.36, "raw_p": 0.847, "holm_p": 1.0, "srm": "PASS"}]}, "power_curve": [{"rel_mde": 2.0, "req_n": 882806, "power": 20.7}, {"rel_mde": 3.0, "req_n": 394201, "power": 39.9}, {"rel_mde": 4.0, "req_n": 222771, "power": 62.1}, {"rel_mde": 5.5, "req_n": 118647, "power": 87.4}, {"rel_mde": 7.5, "req_n": 64389, "power": 98.8}, {"rel_mde": 10.0, "req_n": 36626, "power": 100.0}, {"rel_mde": 15.0, "req_n": 16637, "power": 100.0}]};
+
+    const fmt = n => n.toLocaleString("en-US");
+    const kpiHtml = [
+      ["Clean Audited Sessions", fmt(DATA.audit.clean_sessions), `${fmt(DATA.audit.raw_sessions)} raw &minus; ${fmt(DATA.audit.mismatched_total)} mismatched exposures`],
+      ["Control vs. Treatment CR", `${DATA.primary.ctrl_rate}% vs ${DATA.primary.treat_rate}%`, `${DATA.primary.rel_lift >= 0 ? "+" : ""}${DATA.primary.rel_lift}% rel. (${DATA.primary.abs_diff_pp >= 0 ? "+" : ""}${DATA.primary.abs_diff_pp} pp)`],
+      ["Two-Proportion Z-Test", `p = ${DATA.primary.p_value}`, `Z = ${DATA.primary.z_stat} &bull; Not Significant`],
+      ["Statistical Power", `${DATA.primary.power_pct}%`, `Well-powered at ${DATA.primary.target_mde_pct}% target MDE`],
+      ["Post-Audit SRM Check", `p = ${DATA.audit.clean_srm_p}`, `Split ${DATA.audit.clean_ctrl_share}% / ${DATA.audit.clean_treat_share}% (PASS)`]
+    ].map(([l, v, s]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
+    document.getElementById("kpi-grid").innerHTML = kpiHtml;
+
+    document.getElementById("tab-funnel").innerHTML = `
+      <div class="card">
+        <h2>Stage-by-Stage Conversion Funnel</h2>
+        <table>
+          <thead><tr><th>Stage</th><th>Control</th><th>Treatment</th><th>Ctrl Cumul.</th><th>Treat Cumul.</th><th>Step Lift</th><th>Step p-val</th></tr></thead>
+          <tbody>
+            ${DATA.funnel.map(r => `
+              <tr>
+                <td><strong>${r.stage}</strong></td>
+                <td>${fmt(r.ctrl_count)}</td>
+                <td>${fmt(r.treat_count)}</td>
+                <td>${r.ctrl_cum.toFixed(2)}%</td>
+                <td>${r.treat_cum.toFixed(2)}%</td>
+                <td>${r.step_lift >= 0 ? "+" : ""}${r.step_lift.toFixed(2)}%</td>
+                <td>${r.step_p.toFixed(3)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Monetization Guardrails</h2>
+        <table>
+          <thead><tr><th>Metric</th><th>Control</th><th>Treatment</th><th>Welch p-value</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue per Session (RPS)</td><td>$${DATA.primary.ctrl_rps.toFixed(2)}</td><td>$${DATA.primary.treat_rps.toFixed(2)}</td><td>${DATA.primary.rps_p.toFixed(2)}</td><td><span class="pill pill-warn">NEUTRAL</span></td></tr>
+            <tr><td>Average Order Value (AOV)</td><td>$${DATA.primary.ctrl_aov.toFixed(2)}</td><td>$${DATA.primary.treat_aov.toFixed(2)}</td><td>${DATA.primary.aov_p.toFixed(2)}</td><td><span class="pill pill-warn">NEUTRAL</span></td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+    document.getElementById("tab-audit").innerHTML = `
+      <div class="card">
+        <h2>SQL + Pandas Telemetry Audit Waterfall</h2>
+        <table>
+          <thead><tr><th>Audit Stage</th><th>Sessions</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Raw Session Events</td><td>${fmt(DATA.audit.raw_sessions)}</td><td>Pre-audit SRM: &chi;&sup2;=${DATA.audit.raw_srm_chi2}, p=${DATA.audit.raw_srm_p} (<span class="pill pill-noship">FAIL</span>)</td></tr>
+            <tr><td>Duplicate Beacons Removed</td><td>-${fmt(DATA.audit.duplicate_beacons)}</td><td>Client retry double-fires</td></tr>
+            <tr><td>Bot &amp; Internal QA Removed</td><td>-${fmt(DATA.audit.bot_qa)}</td><td>Automated traffic filtered</td></tr>
+            <tr><td>Out-of-Window Events Removed</td><td>-${fmt(DATA.audit.out_of_window)}</td><td>Pre-launch / post-cutoff bleed</td></tr>
+            <tr><td>Edge-Cache Assignment Mismatches</td><td>-${fmt(DATA.audit.assignment_mismatch)}</td><td>exposed_variant != assigned_variant</td></tr>
+            <tr><td>Cross-Variant User Contamination</td><td>-${fmt(DATA.audit.cross_variant)}</td><td>Cookie reset / multi-exposure users</td></tr>
+            <tr><td><strong>Clean Audited Sessions</strong></td><td><strong>${fmt(DATA.audit.clean_sessions)}</strong></td><td>Post-audit SRM: &chi;&sup2;=${DATA.audit.clean_srm_chi2}, p=${DATA.audit.clean_srm_p} (<span class="pill pill-pass">PASS</span>)</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+
+    let activeDim = "landing_cohort";
+    function renderSegments() {
+      const rows = DATA.segments[activeDim];
+      document.getElementById("tab-segments").innerHTML = `
+        <div class="card">
+          <h2>Multi-Segment Conversion Breakdown (Holm-Bonferroni Adjusted)</h2>
+          <div class="seg-controls">
+            <button class="seg-btn ${activeDim === "landing_cohort" ? "active" : ""}" data-dim="landing_cohort">Landing Cohort</button>
+            <button class="seg-btn ${activeDim === "user_type" ? "active" : ""}" data-dim="user_type">User Type</button>
+            <button class="seg-btn ${activeDim === "time_of_day" ? "active" : ""}" data-dim="time_of_day">Time of Day</button>
+          </div>
+          <table>
+            <thead><tr><th>Segment</th><th>Ctrl N</th><th>Treat N</th><th>Ctrl CR</th><th>Treat CR</th><th>Rel. Lift</th><th>Raw p</th><th>Holm Adj. p</th><th>SRM</th></tr></thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td><strong>${r.segment}</strong></td>
+                  <td>${fmt(r.ctrl_n)}</td>
+                  <td>${fmt(r.treat_n)}</td>
+                  <td>${r.ctrl_cr.toFixed(2)}%</td>
+                  <td>${r.treat_cr.toFixed(2)}%</td>
+                  <td>${r.rel_lift >= 0 ? "+" : ""}${r.rel_lift.toFixed(2)}%</td>
+                  <td>${r.raw_p.toFixed(3)}</td>
+                  <td>${r.holm_p.toFixed(3)}</td>
+                  <td><span class="pill pill-pass">${r.srm}</span></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+      document.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => { activeDim = btn.dataset.dim; renderSegments(); });
+      });
+    }
+    renderSegments();
+
+    document.getElementById("tab-power").innerHTML = `
+      <div class="card">
+        <h2>Power Sensitivity &amp; Bootstrap Summary</h2>
+        <p style="color: var(--muted); margin-top: 0;">
+          2,000-resample Bootstrap 95% CI: <strong>[${DATA.primary.boot_low_pp >= 0 ? "+" : ""}${DATA.primary.boot_low_pp} pp, +${DATA.primary.boot_high_pp} pp]</strong> (spans zero).
+        </p>
+        <table>
+          <thead><tr><th>Relative MDE</th><th>Req. N / Arm</th><th>Achieved Power (Current Sample)</th><th>Status</th></tr></thead>
+          <tbody>
+            ${DATA.power_curve.map(r => `
+              <tr>
+                <td>${r.rel_mde.toFixed(1)}%</td>
+                <td>${fmt(r.req_n)}</td>
+                <td>${r.power.toFixed(1)}%</td>
+                <td><span class="pill ${r.power >= 80 ? "pill-pass" : "pill-warn"}">${r.power >= 80 ? "ADEQUATE" : "UNDER 80%"}</span></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
